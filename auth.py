@@ -68,20 +68,47 @@ class Registration:
                 print(f"file opened for writing")
 
 class Login:
-    def __init__(self,name,password):
-        self.name = name
-        self.password = password
+    def __init__(self):
+        self.name = None
+        self.password = None
+
+    # def getDetails(self, username):
+    #     filename = f"{username}.json"
+    #     if os.path.exists(filename):
+    #         with open(filename,'r') as file:
+    #             user_data = json.load(file)
+    #             print ("File read successfully")
+    #     else:
+    #         print("Register first")
+    #         return
+    
+    #     return user_data["name"], user_data["password"]
+
     def log(self):
+        self.name = None
+        self.password = None
+        user_data = {}
         try:
             name = input("What is your username? ")
-            if name == self.name:
+            filename = f"{name}.json"
+            if os.path.exists(filename):
+                with open(filename,'r') as file:
+                   user_data = json.load(file)
+              
+            # self.name,self.password = self.getDetails(name)
+
                 password = input("What is your password: ")
-                if password == self.password:
+                if password == user_data['password']:
+                    self.name = user_data['name']
+                    self.password = ['password']
                     print("Login successful")
+                    return True
                 else:
                     print("Password incorrect")
+                    return False
             else:
-                print("username not found")
+                print(f"Username '{name}' not found")
+                return False
         except TypeError:
             print("Write only text inputs")                
     def dash(self):
@@ -107,15 +134,16 @@ class Login:
             print("Enter a valid input")
         
 class Exit:
-    def __init__(self,name):
-        self.name = name
+    def __init__(self):
+        pass
     def existing(self):
-        return f"Thank you {self.name} for using our system"
+        return f"Thank you  for using our system"
     
 
 
 #show menu
 menu = Menu()
+
 
 while True:
     menu.menu()
@@ -127,22 +155,28 @@ while True:
         reg.save_save()
 
     elif choice == "2":
-        login = Login(reg.name , reg.password)
-        login.log()
-        login.dash()
-        ask =  input("Enter option: ")
-        if ask == "1":
-            login.profile()
-        elif ask == "2":
-            print("Account created successful")
-            break
-        elif ask == "3":
-            break
-        else:
-            print("invalid input")
+
+        login = Login()
+        if login.log():
+            while True:
+               login.dash()
+               ask =  input("Enter option: ")
+               if ask == "1":
+                    login.profile()
+               elif ask == "2":
+                    print("Account created successful")
+                    break       
+               elif ask == "3":
+                    break
+               else:
+                    print("invalid input")
+
+
+        
+       
             
     elif choice == "3":
-        exit_app = Exit(reg.name)
+        exit_app = Exit()
         print(exit_app.existing())
         break
 
